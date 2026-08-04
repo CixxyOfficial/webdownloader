@@ -1,0 +1,9 @@
+{
+  "name": "tiktok-downloader",
+  "version": "1.0.0",
+  "description": "Web downloader video TikTok tanpa watermark, deploy di Vercel",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}

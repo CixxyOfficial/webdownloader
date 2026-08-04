@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TT.Downloader — Download Video TikTok Tanpa Watermark</title>
+<style>
+  :root{
+    --bg:#0a0a12;
+    --panel:#12121c;
+    --accent:#ff2d78;
+    --accent2:#2de1ff;
+    --text:#e8e8f0;
+    --muted:#8888a0;
+    --border:rgba(255,255,255,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 0%, rgba(255,45,120,0.08), transparent 40%),
+      radial-gradient(circle at 80% 100%, rgba(45,225,255,0.08), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 16px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:32px;
+  }
+  header h1{
+    font-size:2rem;
+    letter-spacing:1px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{
+    color:var(--muted);
+    margin-top:8px;
+    font-size:0.95rem;
+  }
+  .card{
+    width:100%;
+    max-width:520px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:24px;
+    box-shadow:0 0 40px rgba(0,0,0,0.4);
+  }
+  .input-row{
+    display:flex;
+    gap:10px;
+  }
+  input[type="text"]{
+    flex:1;
+    background:#0d0d16;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+    color:var(--text);
+    font-size:0.95rem;
+    outline:none;
+    transition:border-color .2s;
+  }
+  input[type="text"]:focus{
+    border-color:var(--accent2);
+  }
+  button{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border:none;
+    border-radius:12px;
+    padding:0 22px;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    font-size:0.95rem;
+    transition:opacity .2s, transform .2s;
+  }
+  button:hover{opacity:0.9;transform:translateY(-1px);}
+  button:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+  .status{
+    margin-top:16px;
+    font-size:0.9rem;
+    color:var(--muted);
+    min-height:20px;
+  }
+  .status.error{color:var(--accent);}
+
+  .result{
+    margin-top:24px;
+    display:none;
+  }
+  .result.show{display:block;}
+
+  video{
+    width:100%;
+    border-radius:14px;
+    background:#000;
+    outline:1px solid var(--border);
+  }
+
+  .meta{
+    margin-top:14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .meta img{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    object-fit:cover;
+    outline:2px solid var(--accent2);
+  }
+  .meta .info h3{font-size:0.95rem;}
+  .meta .info p{font-size:0.8rem;color:var(--muted);}
+
+  .stats{
+    display:flex;
+    gap:16px;
+    margin-top:10px;
+    font-size:0.8rem;
+    color:var(--muted);
+  }
+
+  .downloads{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+  }
+  .downloads a{
+    flex:1;
+    text-align:center;
+    text-decoration:none;
+    padding:12px;
+    border-radius:12px;
+    font-weight:600;
+    font-size:0.9rem;
+    border:1px solid var(--border);
+    color:var(--text);
+    transition:border-color .2s, background .2s;
+  }
+  .downloads a.video{border-color:var(--accent);}
+  .downloads a.audio{border-color:var(--accent2);}
+  .downloads a:hover{background:rgba(255,255,255,0.05);}
+
+  footer{
+    margin-top:32px;
+    color:var(--muted);
+    font-size:0.8rem;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>TT.Downloader</h1>
+  <p>Tempel link TikTok, ambil video tanpa watermark atau audio MP3-nya.</p>
+</header>
+
+<div class="card">
+  <div class="input-row">
+    <input type="text" id="urlInput" placeholder="Tempel link TikTok di sini...">
+    <button id="submitBtn">Ambil</button>
+  </div>
+  <div class="status" id="status"></div>
+
+  <div class="result" id="result">
+    <video id="preview" controls></video>
+
+    <div class="meta">
+      <img id="avatar" src="" alt="">
+      <div class="info">
+        <h3 id="username">-</h3>
+        <p id="caption">-</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <span id="plays">▶ 0</span>
+      <span id="likes">♥ 0</span>
+      <span id="comments">💬 0</span>
+      <span id="shares">↗ 0</span>
+    </div>
+
+    <div class="downloads">
+      <a class="video" id="videoLink" href="#" target="_blank">Download Video (No WM)</a>
+      <a class="audio" id="audioLink" href="#" target="_blank">Download MP3</a>
+    </div>
+  </div>
+</div>
+
+<footer>Dibuat untuk penggunaan pribadi. Hormati hak cipta pembuat konten.</footer>
+
+<script>
+const urlInput = document.getElementById('urlInput');
+const submitBtn = document.getElementById('submitBtn');
+const statusEl = document.getElementById('status');
+const result = document.getElementById('result');
+
+function fmt(n){
+  if(!n) return '0';
+  if(n >= 1000000) return (n/1000000).toFixed(1)+'M';
+  if(n >= 1000) return (n/1000).toFixed(1)+'K';
+  return n.toString();
+}
+
+submitBtn.addEventListener('click', async () => {
+  const link = urlInput.value.trim();
+  if(!link){
+    statusEl.textContent = 'Masukkan link TikTok dulu.';
+    statusEl.className = 'status error';
+    return;
+  }
+
+  statusEl.textContent = 'Memproses...';
+  statusEl.className = 'status';
+  submitBtn.disabled = true;
+  result.classList.remove('show');
+
+  try {
+    const res = await fetch('/api/download?url=' + encodeURIComponent(link));
+    const data = await res.json();
+
+    if(!res.ok || !data.success){
+      throw new Error(data.message || 'Gagal mengambil data video.');
+    }
+
+    document.getElementById('preview').src = data.video;
+    document.getElementById('avatar').src = data.author.avatar;
+    document.getElementById('username').textContent = '@' + data.author.username;
+    document.getElementById('caption').textContent = data.title || '';
+    document.getElementById('plays').textContent = '▶ ' + fmt(data.stats.plays);
+    document.getElementById('likes').textContent = '♥ ' + fmt(data.stats.likes);
+    document.getElementById('comments').textContent = '💬 ' + fmt(data.stats.comments);
+    document.getElementById('shares').textContent = '↗ ' + fmt(data.stats.shares);
+    document.getElementById('videoLink').href = data.video;
+    document.getElementById('audioLink').href = data.audio;
+
+    result.classList.add('show');
+    statusEl.textContent = 'Berhasil.';
+  } catch(err){
+    statusEl.textContent = err.message;
+    statusEl.className = 'status error';
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+urlInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') submitBtn.click();
+});
+</script>
+
+</body>
+</html>
