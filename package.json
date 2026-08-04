@@ -1,9 +1,14 @@
 {
   "name": "tiktok-downloader",
-  "version": "1.0.0",
-  "description": "Web downloader video TikTok tanpa watermark, deploy di Vercel",
+  "version": "1.1.0",
+  "description": "Web downloader video TikTok tanpa watermark + YouTube video/MP3, deploy di Vercel",
   "private": true,
   "scripts": {
     "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@distube/ytdl-core": "^4.15.8",
+    "ffmpeg-static": "^5.2.0",
+    "fluent-ffmpeg": "^2.1.2"
   }
 }

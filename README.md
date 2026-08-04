@@ -1,13 +1,15 @@
-# TT.Downloader
+# TT/YT.Downloader
 
-Web downloader video TikTok (tanpa watermark) + audio MP3. Frontend statis + 1 serverless function, siap deploy ke Vercel.
+Web downloader video TikTok (tanpa watermark) + video & audio MP3 dari YouTube. Frontend statis + serverless functions, siap deploy ke Vercel.
 
 ## Struktur
 ```
 tiktok-downloader/
-├── index.html        # frontend
+├── index.html            # frontend (tab TikTok & YouTube)
 ├── api/
-│   └── download.js   # serverless function (proxy ke API pengambil data TikTok)
+│   ├── download.js       # serverless function TikTok (proxy ke tikwm.com)
+│   ├── youtube.js        # serverless function YouTube (metadata + link video)
+│   └── youtube-audio.js  # serverless function YouTube (stream konversi MP3 via ffmpeg)
 ├── package.json
 └── vercel.json
 ```
@@ -46,4 +48,6 @@ Vercel otomatis mendeteksi folder `api/` sebagai serverless functions dan `index
 
 ## Catatan
 - Fungsi `api/download.js` memanggil endpoint publik pihak ketiga (tikwm.com) untuk mengambil link video tanpa watermark. Endpoint ini bisa berubah sewaktu-waktu — kalau suatu saat berhenti bekerja, tinggal ganti URL endpoint di file tersebut.
-- Gunakan untuk keperluan pribadi dan hormati hak cipta pembuat konten TikTok.
+- Fungsi `api/youtube.js` dan `api/youtube-audio.js` memakai library `@distube/ytdl-core` (ekstraksi langsung dari YouTube, tanpa API pihak ketiga). Library ini kadang perlu update kalau YouTube mengubah sistemnya — jalankan `npm update @distube/ytdl-core` sesekali kalau mulai gagal.
+- `api/youtube-audio.js` mengonversi audio ke MP3 secara real-time pakai `ffmpeg-static` + `fluent-ffmpeg`, jadi proses download MP3 sedikit lebih lambat dibanding video (tergantung durasi video). Timeout function ini di-set 60 detik di `vercel.json` — kalau project di plan Hobby dan sering timeout untuk video panjang, mungkin perlu upgrade ke plan Pro atau batasi durasi video yang didukung.
+- Gunakan untuk keperluan pribadi dan hormati hak cipta pembuat konten TikTok/YouTube.
